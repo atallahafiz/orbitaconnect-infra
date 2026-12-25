@@ -4,6 +4,8 @@ services:
     image: postgres:15-alpine
     container_name: ota-db
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASS}
@@ -25,6 +27,7 @@ services:
 
   # --- APP LAYER (Custom Build for Bagisto) ---
   app:
+    profiles: ["legacy"]
     build: .
     container_name: ota-app
     volumes:
@@ -43,6 +46,7 @@ services:
 
   # --- WEB LAYER ---
   web:
+    profiles: ["legacy"]
     image: nginx:alpine
     container_name: ota-web
     ports:
@@ -60,6 +64,7 @@ services:
 
   # --- MANAGEMENT LAYER (SSH Bastion Simulation) ---
   ssh-bastion:
+    profiles: ["legacy"]
     image: linuxserver/openssh-server:latest
     container_name: ota-ssh
     environment:
@@ -87,7 +92,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASS}@postgres:5432/${DB_NAME}"
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASS_URL}@postgres:5432/${DB_NAME}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -97,7 +102,7 @@ services:
       resources:
         limits:
           memory: 512M
-          
+
 volumes:
   db_data:
 
